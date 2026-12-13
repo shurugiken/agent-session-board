@@ -1,5 +1,7 @@
 # Agent session board
 
+## What it does
+
 Keep a shared JSON board where coding sessions state their current task and claim folders. Overlapping active folder claims are rejected in one locked update, without sending messages between sessions.
 
 This helps parallel sessions notice that another session is working in a directory before they edit it. It also leaves a simple command interface for a human to inspect.
@@ -40,6 +42,14 @@ python -m unittest discover -s tests -v
 
 Tests invoke the CLI as a process, parse JSON and compare file hashes with metadata before and after reads. CI runs these tests through pytest.
 
-## Limits
+## Current limitations
 
-Claims are advisory and do not stop another process from editing files. There is no automatic session discovery or process lifetime tracking. Lease expiry depends on the local clock. The board is intended for a local filesystem with atomic rename; network share locking has not been validated. Path text comparison does not resolve symlink aliases. Store board state in a directory shared only with trusted sessions. Session names are labels, not authenticated identities.
+- Claims are advisory. Nothing stops another process from editing a claimed folder.
+- Paths are compared as text. Two paths to the same folder through a symlink count as different folders.
+- Sessions have to register and renew themselves. A claim expires by the local clock, and the board cannot tell that a session has crashed.
+- Session names are labels with no login behind them. Keep the board in a folder that only trusted sessions can write to.
+- Locking is built for a local disk and has not been tested on a network share.
+
+## What's next
+
+- Resolve symlinks before comparing claims, so two paths to one folder conflict.
